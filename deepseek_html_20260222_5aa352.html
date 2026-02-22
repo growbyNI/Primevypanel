@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primevy · owner panel</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0b1120 0%, #1a2635 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(46, 98, 144, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 30% 70%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
+            animation: rotate 60s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Loading overlay with animation */
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 17, 32, 0.95);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .loader {
+            text-align: center;
+            max-width: 500px;
+            padding: 2rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .loader i {
+            font-size: 5rem;
+            color: #3b82f6;
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.5));
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .loader h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .loader p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill-animate {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #34d399, #f59e0b, #3b82f6);
+            background-size: 300% 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: gradientShift 3s linear infinite;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+
+        .status-text {
+            color: #60a5fa;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #34d399, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            letter-spacing: -1px;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+
+        .header h1 i {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 50%;
+            color: #60a5fa;
+            font-size: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            animation: rotate 10s linear infinite;
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 30px;
+            border-radius: 50px;
+            color: #34d399;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.3);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.3); }
+            50% { box-shadow: 0 20px 40px -5px rgba(16, 185, 129, 0.6); }
+        }
+
+        .glowing-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #34d399;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #34d399;
+            animation: pulseDot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+
+        /* Time filter tabs */
+        .time-filter {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .filter-btn {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .filter-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .filter-btn:hover {
+            color: #fff;
+            border-color: rgba(96, 165, 250, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            box-shadow: 0 15px 30px -10px #3b82f6;
+            animation: activePulse 2s infinite;
+        }
+
+        @keyframes activePulse {
+            0%, 100% { box-shadow: 0 15px 30px -10px #3b82f6; }
+            50% { box-shadow: 0 20px 40px -5px #3b82f6; }
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 1.8rem 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: cardAppear 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+        .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+        .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+        .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+        .kpi-card:nth-child(5) { animation-delay: 0.5s; }
+        .kpi-card:nth-child(6) { animation-delay: 0.6s; }
+        .kpi-card:nth-child(7) { animation-delay: 0.7s; }
+        .kpi-card:nth-child(8) { animation-delay: 0.8s; }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.8s;
+        }
+
+        .kpi-card:hover::before {
+            left: 100%;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(96, 165, 250, 0.3);
+            box-shadow: 0 30px 50px -20px rgba(0,0,0,0.5);
+        }
+
+        .kpi-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .kpi-title i {
+            color: #3b82f6;
+            font-size: 1.2rem;
+            margin-right: 8px;
+            transition: transform 0.3s;
+        }
+
+        .kpi-card:hover .kpi-title i {
+            transform: scale(1.2) rotate(360deg);
+        }
+
+        .period-label {
+            background: rgba(59, 130, 246, 0.2);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #60a5fa;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .kpi-value {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 15px;
+            line-height: 1.2;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: countUp 2s ease-out;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0.5;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-sub-value {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profit-badge {
+            color: #34d399;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 4px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.05);
+            height: 6px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            height: 100%;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Insight row */
+        .insight-row {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr;
+            gap: 24px;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel:hover {
+            border-color: rgba(96, 165, 250, 0.2);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+        }
+
+        .panel h3 {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .panel h3 i {
+            color: #3b82f6;
+            font-size: 1.5rem;
+        }
+
+        .order-counter {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 1rem;
+            margin-left: 15px;
+            box-shadow: 0 5px 15px -5px #3b82f6;
+        }
+
+        /* Table */
+        .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .recent-table th {
+            text-align: left;
+            padding: 15px 8px 15px 0;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .recent-table td {
+            padding: 15px 8px 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            color: #e2e8f0;
+            font-weight: 400;
+            transition: all 0.3s;
+        }
+
+        .recent-table tr {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .recent-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+            transform: scale(1.01);
+        }
+
+        .status-badge {
+            background: rgba(255,255,255,0.05);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
+
+        .delivered {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+        .processing {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.3);
+        }
+        .pending {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+        .shipped {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border-color: rgba(96, 165, 250, 0.3);
+        }
+
+        /* Info stack */
+        .info-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-row {
+            background: rgba(255,255,255,0.02);
+            border-radius: 20px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-row::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
+            transition: left 0.5s;
+        }
+
+        .info-row:hover::before {
+            left: 100%;
+        }
+
+        .info-row:hover {
+            transform: translateX(5px);
+            border-color: rgba(96, 165, 250, 0.2);
+        }
+
+        .info-row span:first-child {
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-row span:first-child i {
+            color: #3b82f6;
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .profit-highlight {
+            background: linear-gradient(135deg, #064e3b, #10b981);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px -5px #10b981;
+            animation: highlightPulse 2s infinite;
+        }
+
+        @keyframes highlightPulse {
+            0%, 100% { box-shadow: 0 5px 15px -5px #10b981; }
+            50% { box-shadow: 0 10px 25px -5px #10b981; }
+        }
+
+        /* Footer */
+        .footer-note {
+            margin-top: 30px;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(10px);
+            padding: 20px 35px;
+            border-radius: 60px;
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.03);
+            animation: slideUp 1s ease-out 0.6s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .footer-note span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-note i {
+            color: #3b82f6;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .insight-row {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 1rem;
+            }
+            .filter-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Floating animation for elements */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Glow effect */
+        .glow {
+            animation: glowPulse 3s infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.3)); }
+            50% { filter: drop-shadow(0 0 40px rgba(59, 130, 246, 0.6)); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading overlay -->
+    <div id="loadingOverlay">
+        <div class="loader">
+            <i class="fas fa-crown" id="loadingIcon"></i>
+            <h2 id="loadingTitle">Primevy</h2>
+            <p id="loadingMessage">Initializing dashboard...</p>
+            <div class="progress-bar">
+                <div class="progress-fill-animate" id="loadingProgress" style="width: 0%;"></div>
+            </div>
+            <p class="status-text" id="loadingStatus">Connecting to Firebase</p>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="header">
+            <h1><i class="fas fa-crown"></i> Primevy</h1>
+            <div class="badge-live">
+                <span class="glowing-dot"></span>
+                <span id="liveStatus">LIVE</span>
+            </div>
+        </div>
+
+        <!-- Time Filter Tabs -->
+        <div class="time-filter">
+            <button class="filter-btn active" data-period="today">Today</button>
+            <button class="filter-btn" data-period="week">This Week</button>
+            <button class="filter-btn" data-period="month">This Month</button>
+            <button class="filter-btn" data-period="total">All Time</button>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid" id="kpiContainer">
+            <!-- Revenue Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-indian-rupee-sign"></i> Revenue</span>
+                    <span class="period-label" id="revenuePeriod">Today</span>
+                </div>
+                <div class="kpi-value" id="revenueValue">₹0</div>
+                <div class="kpi-sub-value">
+                    <span class="profit-badge" id="profitValue">Profit: ₹0</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="revenueProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Orders Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-shopping-bag"></i> Orders</span>
+                    <span class="period-label" id="ordersPeriod">Today</span>
+                </div>
+                <div class="kpi-value" id="ordersValue">0</div>
+                <div class="kpi-sub-value">
+                    <span>Avg: <span id="avgValue">₹0</span></span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="ordersProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Profit Margin Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-chart-pie"></i> Profit Margin</span>
+                    <span class="period-label" id="marginPeriod">Today</span>
+                </div>
+                <div class="kpi-value" id="marginValue">0%</div>
+                <div class="kpi-sub-value">
+                    <span>Target: 25%</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="marginProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Conversion Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-chart-line"></i> Conversion</span>
+                    <span class="period-label" id="convPeriod">Today</span>
+                </div>
+                <div class="kpi-value" id="convValue">0%</div>
+                <div class="kpi-sub-value">
+                    <span>Visitors: <span id="visitorsValue">0</span></span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="convProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Pending Orders Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-hourglass-half"></i> Pending</span>
+                    <span class="period-label" id="pendingPeriod">Today</span>
+                </div>
+                <div class="kpi-value" id="pendingValue">0</div>
+                <div class="kpi-sub-value">
+                    <span>Processing: <span id="processingValue">0</span></span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="pendingProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Low Stock Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-boxes"></i> Low Stock</span>
+                    <span class="period-label" id="stockPeriod">Today</span>
+                </div>
+                <div class="kpi-value" id="stockValue">0</div>
+                <div class="kpi-sub-value">
+                    <span>Items need reorder</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="stockProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- New Customers Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-user-plus"></i> New Customers</span>
+                    <span class="period-label" id="customersPeriod">Today</span>
+                </div>
+                <div class="kpi-value" id="customersValue">0</div>
+                <div class="kpi-sub-value">
+                    <span>Lifetime: <span id="lifetimeCustomers">0</span></span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="customersProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Active Now Card -->
+            <div class="kpi-card">
+                <div class="kpi-title">
+                    <span><i class="fas fa-bolt"></i> Active Now</span>
+                    <span class="period-label">Real-time</span>
+                </div>
+                <div class="kpi-value" id="activeNow">0</div>
+                <div class="kpi-sub-value">
+                    <span>Peak: <span id="todayPeak">0</span></span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-fill" id="activeProgress" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Row -->
+        <div class="insight-row">
+            <div class="panel">
+                <h3>
+                    <i class="fas fa-clock"></i> Live Orders
+                    <span class="order-counter" id="orderCounter">0</span>
+                </h3>
+                <table class="recent-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Profit</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentOrdersBody">
+                        <tr><td colspan="5" style="text-align:center; padding:40px;">Loading orders...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="panel">
+                <h3><i class="fas fa-chart-simple"></i> Top Products</h3>
+                <div class="info-stack" id="topProductsList">
+                    <div class="info-row">
+                        <span><i class="fas fa-star"></i> Loading...</span>
+                        <strong>...</strong>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px;"><i class="fas fa-chart-bar"></i> Profit Breakdown</h3>
+                <div class="info-stack">
+                    <div class="info-row">
+                        <span><i class="fas fa-wallet"></i> Total Profit</span>
+                        <strong class="profit-highlight" id="totalProfitValue">₹0</strong>
+                    </div>
+                    <div class="info-row">
+                        <span><i class="fas fa-percent"></i> Average Margin</span>
+                        <strong id="avgMarginValue">0%</strong>
+                    </div>
+                    <div class="info-row">
+                        <span><i class="fas fa-truck"></i> Shipping Cost</span>
+                        <strong id="shippingCost">₹0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-note">
+            <span>
+                <i class="fas fa-database"></i>
+                <span id="firebaseStatus">Firebase Connected</span>
+            </span>
+            <span>
+                <i class="fas fa-bolt"></i>
+                <span id="orderRate">Auto every 2-3s</span>
+            </span>
+            <span id="lastUpdate">
+                <i class="far fa-clock"></i> Updating...
+            </span>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <script>
+    // DOM elements
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingProgress = document.getElementById('loadingProgress');
+    const loadingStatus = document.getElementById('loadingStatus');
+    const loadingMessage = document.getElementById('loadingMessage');
+    const orderCounter = document.getElementById('orderCounter');
+    
+    // Current period filter
+    let currentPeriod = 'today';
+    let orderCount = 0;
+    let autoOrderInterval;
+    
+    // Firebase config
+    const firebaseConfig = {
+        apiKey: "AIzaSyALsHqqsteKQSp5lFtUXsaLASE8QBeejsM",
+        authDomain: "motion-f3e7b.firebaseapp.com",
+        databaseURL: "https://motion-f3e7b-default-rtdb.firebaseio.com",
+        projectId: "motion-f3e7b",
+        storageBucket: "motion-f3e7b.firebasestorage.app",
+        messagingSenderId: "39637220542",
+        appId: "1:39637220542:web:2c1ecea0737f8f617af2ef"
+    };
+
+    // Initialize Firebase
+    updateLoading(10, 'Connecting to Firebase...');
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    
+    // References
+    const ordersRef = db.ref('primevy/orders');
+    const dailyStatsRef = db.ref('primevy/daily_stats');
+    const weeklyStatsRef = db.ref('primevy/weekly_stats');
+    const monthlyStatsRef = db.ref('primevy/monthly_stats');
+    const totalStatsRef = db.ref('primevy/total_stats');
+
+    function updateLoading(percent, status) {
+        loadingProgress.style.width = percent + '%';
+        loadingStatus.textContent = status;
+    }
+
+    // Format Indian Rupee
+    const formatINR = (val) => {
+        return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(val);
+    };
+
+    const formatINRSimple = (val) => {
+        return '₹' + Number(val).toLocaleString('en-IN');
+    };
+    
+    // Calculate profit (20-33% of revenue)
+    const calculateProfit = (revenue) => {
+        const margin = 0.20 + (Math.random() * 0.13); // 20% to 33%
+        return Math.round(revenue * margin);
+    };
+    
+    const calculateMargin = (revenue, profit) => {
+        if (revenue === 0) return 0;
+        return Math.round((profit / revenue) * 100);
+    };
+    
+    // Get date keys
+    const getTodayKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+    
+    const getWeekKey = () => {
+        const d = new Date();
+        const firstDay = new Date(d.getFullYear(), d.getMonth(), 1);
+        const weekNum = Math.floor((d.getDate() - firstDay.getDate()) / 7) + 1;
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-W${weekNum}`;
+    };
+    
+    const getMonthKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    };
+
+    // Initialize stats
+    async function initializeStats() {
+        updateLoading(30, 'Checking Firebase data...');
+        
+        const todayKey = getTodayKey();
+        const weekKey = getWeekKey();
+        const monthKey = getMonthKey();
+        
+        // Check if total stats exist
+        const totalSnapshot = await totalStatsRef.child('current').once('value');
+        
+        if (!totalSnapshot.exists()) {
+            updateLoading(40, 'Creating initial data...');
+            
+            // Initial values with profit
+            const revenue = 187500;
+            const profit = calculateProfit(revenue);
+            
+            const initialStats = {
+                orders: 1250,
+                revenue: revenue,
+                profit: profit,
+                margin: calculateMargin(revenue, profit),
+                avgOrder: 150,
+                conversion: 3.8,
+                visitors: 32895,
+                pendingOrders: 23,
+                processingOrders: 15,
+                lowStockItems: 8,
+                customersToday: 89,
+                lifetimeCustomers: 1250,
+                activeNow: 34,
+                peakToday: 42,
+                shippingCost: 12500,
+                topProducts: [
+                    { name: 'Ergonomic Chair Pro', sales: 234, revenue: 35100, profit: 10530 },
+                    { name: 'Noise Cancelling Earbuds', sales: 189, revenue: 28350, profit: 7654 },
+                    { name: 'Mechanical Keyboard K3', sales: 156, revenue: 23400, profit: 6084 },
+                    { name: 'Ultra-wide Monitor 34"', sales: 98, revenue: 24500, profit: 6125 },
+                    { name: 'Smart Watch Series 5', sales: 87, revenue: 13050, profit: 3262 }
+                ],
+                lastUpdated: Date.now()
+            };
+            
+            // Save total stats
+            await totalStatsRef.child('current').set(initialStats);
+            
+            // Initialize daily stats
+            await dailyStatsRef.child(todayKey).set({
+                orders: 45,
+                revenue: 6750,
+                profit: calculateProfit(6750),
+                visitors: 1180,
+                conversion: 3.8,
+                pendingOrders: 8,
+                processingOrders: 5,
+                customersToday: 32
+            });
+            
+            // Initialize weekly stats
+            await weeklyStatsRef.child(weekKey).set({
+                orders: 312,
+                revenue: 46800,
+                profit: calculateProfit(46800),
+                visitors: 8210,
+                conversion: 3.8,
+                pendingOrders: 23,
+                processingOrders: 15
+            });
+            
+            // Initialize monthly stats
+            await monthlyStatsRef.child(monthKey).set({
+                orders: 1250,
+                revenue: 187500,
+                profit: calculateProfit(187500),
+                visitors: 32895,
+                conversion: 3.8,
+                pendingOrders: 23,
+                processingOrders: 15
+            });
+            
+            // Create sample orders
+            const statuses = ['Delivered', 'Shipped', 'Processing', 'Pending'];
+            for (let i = 0; i < 15; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - Math.floor(Math.random() * 30));
+                const amount = Math.floor(Math.random() * 500) + 50;
+                const profit = calculateProfit(amount);
+                
+                await ordersRef.push({
+                    id: '#ORD-' + (1000 + Math.floor(Math.random() * 9000)),
+                    date: date.toLocaleDateString('en-US'),
+                    timestamp: date.getTime(),
+                    amount: amount,
+                    profit: profit,
+                    margin: calculateMargin(amount, profit),
+                    status: statuses[Math.floor(Math.random() * statuses.length)],
+                    product: initialStats.topProducts[Math.floor(Math.random() * initialStats.topProducts.length)].name
+                });
+            }
+        }
+        
+        updateLoading(80, 'Loading dashboard...');
+        
+        // Hide loading overlay
+        setTimeout(() => {
+            loadingOverlay.style.opacity = '0';
+            setTimeout(() => {
+                loadingOverlay.style.display = 'none';
+            }, 500);
+        }, 500);
+        
+        // Start auto orders
+        startAutoOrders();
+    }
+
+    // Update UI based on period
+    function updateUIPeriod(period) {
+        const periodLabels = document.querySelectorAll('.period-label');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        
+        filterBtns.forEach(btn => {
+            if (btn.dataset.period === period) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        
+        periodLabels.forEach(label => {
+            if (period === 'today') label.textContent = 'Today';
+            else if (period === 'week') label.textContent = 'This Week';
+            else if (period === 'month') label.textContent = 'This Month';
+            else if (period === 'total') label.textContent = 'All Time';
+        });
+        
+        if (period === 'today') {
+            const todayKey = getTodayKey();
+            dailyStatsRef.child(todayKey).once('value', (snap) => {
+                if (snap.exists()) updateKPIs(snap.val(), period);
+            });
+        } else if (period === 'week') {
+            const weekKey = getWeekKey();
+            weeklyStatsRef.child(weekKey).once('value', (snap) => {
+                if (snap.exists()) updateKPIs(snap.val(), period);
+            });
+        } else if (period === 'month') {
+            const monthKey = getMonthKey();
+            monthlyStatsRef.child(monthKey).once('value', (snap) => {
+                if (snap.exists()) updateKPIs(snap.val(), period);
+            });
+        } else if (period === 'total') {
+            totalStatsRef.child('current').once('value', (snap) => {
+                if (snap.exists()) updateKPIs(snap.val(), period);
+            });
+        }
+    }
+
+    function updateKPIs(data, period) {
+        const profit = data.profit || calculateProfit(data.revenue || 0);
+        const margin = data.margin || calculateMargin(data.revenue || 0, profit);
+        
+        document.getElementById('revenueValue').textContent = formatINRSimple(data.revenue || 0);
+        document.getElementById('profitValue').textContent = `Profit: ${formatINRSimple(profit)}`;
+        document.getElementById('marginValue').textContent = margin + '%';
+        document.getElementById('ordersValue').textContent = data.orders || 0;
+        
+        const avgOrder = data.avgOrder || (data.revenue && data.orders ? Math.round(data.revenue / data.orders) : 0);
+        document.getElementById('avgValue').textContent = formatINRSimple(avgOrder);
+        
+        document.getElementById('convValue').textContent = (data.conversion || 0) + '%';
+        document.getElementById('visitorsValue').textContent = (data.visitors || 0).toLocaleString('en-IN');
+        document.getElementById('pendingValue').textContent = data.pendingOrders || 0;
+        document.getElementById('processingValue').textContent = data.processingOrders || 0;
+        document.getElementById('stockValue').textContent = data.lowStockItems || 0;
+        document.getElementById('customersValue').textContent = data.customersToday || 0;
+        document.getElementById('lifetimeCustomers').textContent = data.lifetimeCustomers || data.orders || 0;
+        
+        document.getElementById('totalProfitValue').textContent = formatINRSimple(profit);
+        document.getElementById('avgMarginValue').textContent = margin + '%';
+        document.getElementById('shippingCost').textContent = formatINRSimple(data.shippingCost || Math.round((data.revenue || 0) * 0.05));
+        
+        // Progress bars
+        document.getElementById('revenueProgress').style.width = Math.min(100, ((data.revenue || 0) / (period === 'total' ? 300000 : 75000)) * 100) + '%';
+        document.getElementById('ordersProgress').style.width = Math.min(100, ((data.orders || 0) / (period === 'total' ? 2000 : 500)) * 100) + '%';
+        document.getElementById('marginProgress').style.width = (margin / 40) * 100 + '%';
+        document.getElementById('convProgress').style.width = Math.min(100, ((data.conversion || 0) / 10) * 100) + '%';
+        document.getElementById('pendingProgress').style.width = Math.min(100, ((data.pendingOrders || 0) / 50) * 100) + '%';
+        document.getElementById('stockProgress').style.width = Math.min(100, ((data.lowStockItems || 0) / 25) * 100) + '%';
+        document.getElementById('customersProgress').style.width = Math.min(100, ((data.customersToday || 0) / 200) * 100) + '%';
+    }
+
+    // Start auto orders
+    function startAutoOrders() {
+        console.log('Starting auto orders every 2-3 seconds');
+        
+        if (autoOrderInterval) clearInterval(autoOrderInterval);
+        
+        const createOrder = async () => {
+            const newAmount = Math.floor(Math.random() * 350) + 40; // ₹40 to ₹390
+            const newProfit = calculateProfit(newAmount);
+            const statuses = ['Delivered', 'Shipped', 'Processing', 'Pending'];
+            const status = statuses[Math.floor(Math.random() * statuses.length)];
+            const orderId = '#ORD-' + (1000 + Math.floor(Math.random() * 9000));
+            const now = Date.now();
+            const todayStr = new Date().toLocaleDateString('en-US');
+            
+            orderCount++;
+            orderCounter.textContent = orderCount;
+            
+            // Save order
+            await ordersRef.push({
+                id: orderId,
+                date: todayStr,
+                timestamp: now,
+                amount: newAmount,
+                profit: newProfit,
+                margin: calculateMargin(newAmount, newProfit),
+                status: status,
+                product: ['Ergonomic Chair Pro', 'Noise Cancelling Earbuds', 'Mechanical Keyboard K3', 'Ultra-wide Monitor 34"', 'Smart Watch Series 5'][Math.floor(Math.random() * 5)]
+            });
+            
+            // Update all periods
+            const todayKey = getTodayKey();
+            const weekKey = getWeekKey();
+            const monthKey = getMonthKey();
+            
+            // Today
+            const todaySnap = await dailyStatsRef.child(todayKey).once('value');
+            const todayData = todaySnap.exists() ? todaySnap.val() : { 
+                orders: 0, revenue: 0, profit: 0, visitors: 100, 
+                pendingOrders: 0, processingOrders: 0, customersToday: 0 
+            };
+            
+            await dailyStatsRef.child(todayKey).update({
+                orders: (todayData.orders || 0) + 1,
+                revenue: (todayData.revenue || 0) + newAmount,
+                profit: (todayData.profit || 0) + newProfit,
+                visitors: (todayData.visitors || 100) + Math.floor(Math.random() * 5) + 1,
+                pendingOrders: (todayData.pendingOrders || 0) + (status === 'Pending' ? 1 : 0),
+                processingOrders: (todayData.processingOrders || 0) + (status === 'Processing' ? 1 : status === 'Shipped' ? -1 : 0),
+                customersToday: (todayData.customersToday || 0) + (Math.random() > 0.7 ? 1 : 0),
+                conversion: Number((((todayData.orders || 0) + 1) / ((todayData.visitors || 100) + 5) * 100).toFixed(1))
+            });
+            
+            // Week
+            const weekSnap = await weeklyStatsRef.child(weekKey).once('value');
+            const weekData = weekSnap.exists() ? weekSnap.val() : { orders: 0, revenue: 0, profit: 0, visitors: 0 };
+            
+            await weeklyStatsRef.child(weekKey).update({
+                orders: (weekData.orders || 0) + 1,
+                revenue: (weekData.revenue || 0) + newAmount,
+                profit: (weekData.profit || 0) + newProfit,
+                visitors: (weekData.visitors || 0) + Math.floor(Math.random() * 5) + 1
+            });
+            
+            // Month
+            const monthSnap = await monthlyStatsRef.child(monthKey).once('value');
+            const monthData = monthSnap.exists() ? monthSnap.val() : { orders: 0, revenue: 0, profit: 0, visitors: 0 };
+            
+            await monthlyStatsRef.child(monthKey).update({
+                orders: (monthData.orders || 0) + 1,
+                revenue: (monthData.revenue || 0) + newAmount,
+                profit: (monthData.profit || 0) + newProfit,
+                visitors: (monthData.visitors || 0) + Math.floor(Math.random() * 5) + 1
+            });
+            
+            // Total
+            const totalSnap = await totalStatsRef.child('current').once('value');
+            const totalData = totalSnap.exists() ? totalSnap.val() : { 
+                orders: 0, revenue: 0, profit: 0, visitors: 0, 
+                pendingOrders: 0, processingOrders: 0, lowStockItems: 8, 
+                activeNow: 34, peakToday: 42, shippingCost: 12500,
+                lifetimeCustomers: 1250, topProducts: []
+            };
+            
+            const stockShift = Math.floor(Math.random() * 3) - 1;
+            const activeShift = Math.floor(Math.random() * 5) - 2;
+            
+            await totalStatsRef.child('current').update({
+                orders: (totalData.orders || 0) + 1,
+                revenue: (totalData.revenue || 0) + newAmount,
+                profit: (totalData.profit || 0) + newProfit,
+                margin: calculateMargin((totalData.revenue || 0) + newAmount, (totalData.profit || 0) + newProfit),
+                avgOrder: Math.round(((totalData.revenue || 0) + newAmount) / ((totalData.orders || 0) + 1)),
+                visitors: (totalData.visitors || 0) + Math.floor(Math.random() * 5) + 1,
+                pendingOrders: Math.max(0, (totalData.pendingOrders || 0) + (status === 'Pending' ? 1 : status === 'Delivered' ? -1 : 0)),
+                processingOrders: Math.max(0, (totalData.processingOrders || 0) + (status === 'Processing' ? 1 : status === 'Shipped' ? -1 : 0)),
+                lowStockItems: Math.max(2, (totalData.lowStockItems || 8) + stockShift),
+                activeNow: Math.max(10, (totalData.activeNow || 34) + activeShift),
+                peakToday: Math.max(totalData.peakToday || 42, (totalData.activeNow || 34) + activeShift),
+                lifetimeCustomers: (totalData.lifetimeCustomers || 1250) + (Math.random() > 0.7 ? 1 : 0),
+                lastUpdated: Date.now()
+            });
+            
+            // Update recent orders
+            const recentOrders = await ordersRef.orderByKey().limitToLast(8).once('value');
+            let html = '';
+            recentOrders.forEach(child => {
+                const order = child.val();
+                let statusClass = 'status-badge';
+                if (order.status === 'Delivered') statusClass += ' delivered';
+                else if (order.status === 'Processing') statusClass += ' processing';
+                else if (order.status === 'Pending') statusClass += ' pending';
+                else if (order.status === 'Shipped') statusClass += ' shipped';
+                
+                html += `<tr>
+                    <td>${order.id}</td>
+                    <td>${order.date}</td>
+                    <td>${formatINRSimple(order.amount)}</td>
+                    <td>${formatINRSimple(order.profit || calculateProfit(order.amount))}</td>
+                    <td><span class="${statusClass}">${order.status}</span></td>
+                </tr>`;
+            });
+            document.getElementById('recentOrdersBody').innerHTML = html;
+            
+            // Update top products
+            const topProductsSnap = await totalStatsRef.child('current/topProducts').once('value');
+            if (topProductsSnap.exists()) {
+                const products = topProductsSnap.val();
+                let productsHtml = '';
+                products.slice(0, 5).forEach(p => {
+                    productsHtml += `<div class="info-row">
+                        <span><i class="fas fa-star"></i> ${p.name}</span> 
+                        <strong>${p.sales} sold (${formatINRSimple(p.profit || p.revenue * 0.25)})</strong>
+                    </div>`;
+                });
+                document.getElementById('topProductsList').innerHTML = productsHtml;
+            }
+            
+            // Update active now
+            const totalCurrent = await totalStatsRef.child('current').once('value');
+            if (totalCurrent.exists()) {
+                const data = totalCurrent.val();
+                document.getElementById('activeNow').textContent = data.activeNow || 0;
+                document.getElementById('todayPeak').textContent = data.peakToday || 0;
+                document.getElementById('activeProgress').style.width = Math.min(100, ((data.activeNow || 0) / 100) * 100) + '%';
+            }
+            
+            document.getElementById('lastUpdate').innerHTML = `<i class="far fa-clock"></i> ${new Date().toLocaleTimeString()}`;
+            
+            updateUIPeriod(currentPeriod);
+        };
+        
+        setTimeout(createOrder, 1000);
+        autoOrderInterval = setInterval(() => {
+            setTimeout(createOrder, Math.random() * 1000);
+        }, 2500);
+    }
+
+    // Initialize
+    initializeStats().then(() => {
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                currentPeriod = e.target.dataset.period;
+                updateUIPeriod(currentPeriod);
+            });
+        });
+        
+        setTimeout(() => {
+            updateUIPeriod('today');
+        }, 1000);
+    });
+    </script>
+</body>
+</html>
