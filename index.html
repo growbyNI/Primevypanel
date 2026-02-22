@@ -1255,7 +1255,7 @@
         if (autoOrderInterval) clearInterval(autoOrderInterval);
         
         const createOrder = async () => {
-            const newAmount = Math.floor(Math.random() * 350) + 40; // ₹40 to ₹390
+            const newAmount = Math.floor(Math.random() * 970) + 230; // ₹230 to ₹1200
             const newProfit = calculateProfit(newAmount);
             const statuses = ['Delivered', 'Shipped', 'Processing', 'Pending'];
             const status = statuses[Math.floor(Math.random() * statuses.length)];
@@ -1403,7 +1403,7 @@
         setTimeout(createOrder, 1000);
         autoOrderInterval = setInterval(() => {
             setTimeout(createOrder, Math.random() * 1000);
-        }, 2500);
+        }, 20000);
     }
 
     // Initialize
